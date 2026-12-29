@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "clipmesh",
+  "productName": "ClipMesh",
   "version": "0.1.0",
   "identifier": "com.sagar.clipmesh",
   "build": {
@@ -12,9 +12,14 @@
   "app": {
     "windows": [
       {
-        "title": "clipmesh",
-        "width": 800,
-        "height": 600
+        "title": "ClipMesh",
+        "width": 1024,
+        "height": 720,
+        "minWidth": 900,
+        "minHeight": 640,
+        "resizable": true,
+        "decorations": true,
+        "center": true
       }
     ],
     "security": {
