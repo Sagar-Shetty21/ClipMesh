@@ -128,13 +128,17 @@
           </p>
 
           <div class="hero-cta">
-            <a href="#download" class="btn btn-primary btn-lg">
+            <a
+              href="https://github.com/Sagar-Shetty21/ClipMesh/releases"
+              class="btn btn-primary btn-lg"
+              id="hero-download-btn"
+            >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              Get ClipMesh v0.1.0
+              <span id="hero-download-label">Download v0.1.0</span>
             </a>
             <button type="button" class="btn btn-secondary btn-lg" id="hero-try-demo">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1019,15 +1023,15 @@ SETTINGS_UPDATE          <span class="c-muted">peer &harr; peer</span>      <spa
       <section class="section" id="download">
         <div class="container">
           <div class="cta-banner reveal">
-            <span class="section-eyebrow">Open Source &middot; v0.1.0</span>
+            <span class="section-eyebrow" id="release-badge">Open Source &middot; v0.1.0</span>
             <h2>Start syncing your screens today</h2>
-            <p>
-              ClipMesh is open source on GitHub. Build natively for Linux, macOS, or Windows in
-              minutes &mdash; prebuilt release installers are on the way.
+            <p id="release-subtitle">
+              Download the latest ClipMesh build directly from GitHub Releases for Linux, macOS,
+              or Windows.
             </p>
 
             <div class="platform-grid">
-              <div class="platform-card">
+              <div class="platform-card" id="card-linux">
                 <div class="platform-icon" aria-hidden="true">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="14" rx="2" />
@@ -1036,11 +1040,18 @@ SETTINGS_UPDATE          <span class="c-muted">peer &harr; peer</span>      <spa
                   </svg>
                 </div>
                 <h3>Linux</h3>
-                <p>AppImage / .deb &middot; xdg-portal</p>
-                <a href="#self-host" class="btn btn-secondary btn-sm w-full">Build for Linux</a>
+                <p class="platform-meta" id="meta-linux">AppImage &middot; .deb</p>
+                <a
+                  id="dl-linux-primary"
+                  href="https://github.com/Sagar-Shetty21/ClipMesh/releases"
+                  class="btn btn-secondary btn-sm w-full"
+                >
+                  Download for Linux
+                </a>
+                <a id="dl-linux-secondary" class="platform-alt-link" hidden></a>
               </div>
 
-              <div class="platform-card">
+              <div class="platform-card" id="card-macos">
                 <div class="platform-icon" aria-hidden="true">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="3" width="20" height="14" rx="2" />
@@ -1049,11 +1060,18 @@ SETTINGS_UPDATE          <span class="c-muted">peer &harr; peer</span>      <spa
                   </svg>
                 </div>
                 <h3>macOS</h3>
-                <p>.dmg bundle via Tauri</p>
-                <a href="#self-host" class="btn btn-secondary btn-sm w-full">Build for macOS</a>
+                <p class="platform-meta" id="meta-macos">Apple Silicon &middot; Intel</p>
+                <a
+                  id="dl-macos-primary"
+                  href="https://github.com/Sagar-Shetty21/ClipMesh/releases"
+                  class="btn btn-secondary btn-sm w-full"
+                >
+                  Download for macOS
+                </a>
+                <a id="dl-macos-secondary" class="platform-alt-link" hidden></a>
               </div>
 
-              <div class="platform-card">
+              <div class="platform-card" id="card-windows">
                 <div class="platform-icon" aria-hidden="true">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="8" height="8" rx="1" />
@@ -1063,26 +1081,42 @@ SETTINGS_UPDATE          <span class="c-muted">peer &harr; peer</span>      <spa
                   </svg>
                 </div>
                 <h3>Windows</h3>
-                <p>.msi / .exe via Tauri</p>
-                <a href="#self-host" class="btn btn-secondary btn-sm w-full">Build for Windows</a>
+                <p class="platform-meta" id="meta-windows">.exe &middot; .msi installer</p>
+                <a
+                  id="dl-windows-primary"
+                  href="https://github.com/Sagar-Shetty21/ClipMesh/releases"
+                  class="btn btn-secondary btn-sm w-full"
+                >
+                  Download for Windows
+                </a>
+                <a id="dl-windows-secondary" class="platform-alt-link" hidden></a>
               </div>
             </div>
 
             <div class="cta-links">
               <a
-                href="https://github.com/Sagar-Shetty21/ClipMesh"
+                href="https://github.com/Sagar-Shetty21/ClipMesh/releases"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn btn-primary"
               >
-                Star &amp; View Source on GitHub
+                View All Releases on GitHub
+              </a>
+              <a
+                href="https://github.com/Sagar-Shetty21/ClipMesh"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary"
+              >
+                View Source
               </a>
             </div>
 
             <div class="roadmap-note">
-              <strong>Next on the roadmap:</strong> Internet file sharing via WebRTC DataChannels,
-              end-to-end payload encryption, Windows/macOS OS clipboard file-copy watching, and
-              prebuilt GitHub Release installers.
+              <strong>Note:</strong> Early pre-release installers are unsigned, so your OS may
+              show a standard prompt on first launch. Next on the roadmap: Internet file sharing
+              via WebRTC DataChannels, end-to-end payload encryption, and Windows/macOS clipboard
+              file-copy watching.
             </div>
           </div>
         </div>

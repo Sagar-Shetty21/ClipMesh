@@ -406,4 +406,179 @@
     });
   }
   bindCopyButtons(document);
+
+  // ── Dynamic GitHub Releases Download Wiring (includes pre-releases) ──────
+  const REPO_RELEASES_API =
+    'https://api.github.com/repos/Sagar-Shetty21/ClipMesh/releases?per_page=1';
+  const REPO_RELEASES_PAGE =
+    'https://github.com/Sagar-Shetty21/ClipMesh/releases';
+
+  function formatAssetSize(bytes) {
+    if (!bytes) return '';
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function detectVisitorOS() {
+    const ua = (navigator.userAgent || '').toLowerCase();
+    const plat = (navigator.platform || '').toLowerCase();
+    if (ua.includes('win') || plat.includes('win')) return 'windows';
+    if (ua.includes('mac') || plat.includes('mac')) return 'macos';
+    if (ua.includes('linux') || plat.includes('linux')) return 'linux';
+    return null;
+  }
+
+  function wirePlatformCard(prefix, primary, secondary, fallbackLabel, defaultMeta) {
+    const btn = document.getElementById(`dl-${prefix}-primary`);
+    const alt = document.getElementById(`dl-${prefix}-secondary`);
+    const meta = document.getElementById(`meta-${prefix}`);
+    if (!btn) return;
+
+    if (primary) {
+      btn.href = primary.url;
+      btn.textContent = primary.label;
+      if (meta) {
+        meta.textContent = primary.size
+          ? `${primary.sub} · ${primary.size}`
+          : primary.sub;
+      }
+    } else {
+      btn.href = REPO_RELEASES_PAGE;
+      btn.textContent = fallbackLabel;
+      if (meta) meta.textContent = defaultMeta;
+    }
+
+    if (alt) {
+      if (secondary) {
+        alt.href = secondary.url;
+        alt.textContent = secondary.size
+          ? `${secondary.label} (${secondary.size})`
+          : secondary.label;
+        alt.hidden = false;
+      } else {
+        alt.hidden = true;
+      }
+    }
+  }
+
+  async function hydrateLatestRelease() {
+    const visitorOS = detectVisitorOS();
+    if (visitorOS) {
+      const card = document.getElementById(`card-${visitorOS}`);
+      if (card) card.classList.add('is-recommended');
+      const primaryBtn = document.getElementById(`dl-${visitorOS}-primary`);
+      if (primaryBtn) {
+        primaryBtn.classList.remove('btn-secondary');
+        primaryBtn.classList.add('btn-primary');
+      }
+    }
+
+    try {
+      const res = await fetch(REPO_RELEASES_API, {
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (!res.ok) return;
+      const releases = await res.json();
+      const latest = Array.isArray(releases) ? releases[0] : null;
+      if (!latest || !Array.isArray(latest.assets)) return;
+
+      const tag = latest.tag_name || 'v0.1.0';
+      const isPre = Boolean(latest.prerelease);
+      const releaseUrl = latest.html_url || REPO_RELEASES_PAGE;
+
+      const badge = document.getElementById('release-badge');
+      if (badge) {
+        badge.textContent = isPre
+          ? `Latest Pre-release · ${tag}`
+          : `Latest Release · ${tag}`;
+      }
+      const subtitle = document.getElementById('release-subtitle');
+      if (subtitle) {
+        subtitle.textContent = `Download ClipMesh ${tag} directly from GitHub Releases — auto-updated on every new release.`;
+      }
+      const navVersion = document.querySelector('.brand-version');
+      if (navVersion) navVersion.textContent = tag;
+
+      const assets = latest.assets;
+      const find = (fn) => assets.find((a) => fn((a.name || '').toLowerCase()));
+
+      const appImage = find((n) => n.endsWith('.appimage'));
+      const deb = find((n) => n.endsWith('.deb'));
+      const dmgArm = find((n) => n.endsWith('.dmg') && (n.includes('aarch64') || n.includes('arm64')));
+      const dmgIntel = find((n) => n.endsWith('.dmg') && (n.includes('x64') || n.includes('x86_64')));
+      const dmgAny = find((n) => n.endsWith('.dmg'));
+      const exe = find((n) => n.endsWith('.exe'));
+      const msi = find((n) => n.endsWith('.msi'));
+
+      wirePlatformCard(
+        'linux',
+        appImage
+          ? { url: appImage.browser_download_url, label: 'Download .AppImage', sub: 'AppImage (Linux)', size: formatAssetSize(appImage.size) }
+          : deb
+            ? { url: deb.browser_download_url, label: 'Download .deb', sub: 'Debian / Ubuntu', size: formatAssetSize(deb.size) }
+            : null,
+        appImage && deb
+          ? { url: deb.browser_download_url, label: 'Also available: .deb', size: formatAssetSize(deb.size) }
+          : null,
+        'View Linux builds',
+        'Build pending on GitHub',
+      );
+
+      const macPrimary = dmgArm || dmgAny || dmgIntel;
+      const macSecondary = dmgArm && dmgIntel ? dmgIntel : null;
+      wirePlatformCard(
+        'macos',
+        macPrimary
+          ? {
+              url: macPrimary.browser_download_url,
+              label: dmgArm ? 'Download (Apple Silicon)' : 'Download .dmg',
+              sub: dmgArm ? 'macOS arm64 .dmg' : 'macOS .dmg',
+              size: formatAssetSize(macPrimary.size),
+            }
+          : null,
+        macSecondary
+          ? { url: macSecondary.browser_download_url, label: 'Intel Mac (.dmg)', size: formatAssetSize(macSecondary.size) }
+          : null,
+        'View macOS builds',
+        'Build pending on GitHub',
+      );
+
+      wirePlatformCard(
+        'windows',
+        exe
+          ? { url: exe.browser_download_url, label: 'Download .exe', sub: 'Windows Installer', size: formatAssetSize(exe.size) }
+          : msi
+            ? { url: msi.browser_download_url, label: 'Download .msi', sub: 'Windows MSI', size: formatAssetSize(msi.size) }
+            : null,
+        exe && msi
+          ? { url: msi.browser_download_url, label: 'Also available: .msi', size: formatAssetSize(msi.size) }
+          : null,
+        'View Windows builds',
+        'Build pending on GitHub',
+      );
+
+      // Upgrade Hero CTA to point straight to the visitor's OS build
+      const heroBtn = document.getElementById('hero-download-btn');
+      const heroLabel = document.getElementById('hero-download-label');
+      if (heroBtn && heroLabel) {
+        let best = null;
+        let label = `Download ${tag}`;
+        if (visitorOS === 'linux') {
+          best = appImage || deb;
+          label = `Download ${tag} for Linux`;
+        } else if (visitorOS === 'macos') {
+          best = macPrimary;
+          label = `Download ${tag} for macOS`;
+        } else if (visitorOS === 'windows') {
+          best = exe || msi;
+          label = `Download ${tag} for Windows`;
+        }
+        heroBtn.href = best ? best.browser_download_url : releaseUrl;
+        heroLabel.textContent = label;
+      }
+    } catch {
+      // Keep clean static fallback links to the GitHub Releases page
+    }
+  }
+
+  hydrateLatestRelease();
 })();
