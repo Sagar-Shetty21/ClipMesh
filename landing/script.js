@@ -5,10 +5,16 @@
 (function () {
   'use strict';
 
-  // ── Sticky header shadow on scroll ───────────────────────────────────────
+  // ── Sticky header shadow & scroll progress hairline ──────────────────────
   const header = document.getElementById('site-header');
+  const progressBar = document.getElementById('scroll-progress');
   const onScroll = () => {
     if (header) header.classList.toggle('scrolled', window.scrollY > 12);
+    if (progressBar) {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = scrollable > 0 ? Math.min(100, (window.scrollY / scrollable) * 100) : 0;
+      progressBar.style.width = `${pct.toFixed(1)}%`;
+    }
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
@@ -28,6 +34,12 @@
         mobileBtn.setAttribute('aria-expanded', 'false');
       });
     });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !mobileDrawer.hidden) {
+        mobileDrawer.hidden = true;
+        mobileBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
   }
 
   // ── Scroll reveal animations ─────────────────────────────────────────────
@@ -42,7 +54,7 @@
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' },
+      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' },
     );
     revealEls.forEach((el) => observer.observe(el));
   } else {
@@ -54,10 +66,12 @@
     connection: 'Connection',
     history: 'Clipboard History',
     settings: 'Settings',
+    profile: 'Profile & System',
   };
 
   const mockNavBtns = document.querySelectorAll('[data-mock-tab]');
   const mockTitle = document.getElementById('mock-topbar-title');
+  const profileBtn = document.getElementById('mock-profile-btn');
 
   function switchMockTab(target) {
     mockNavBtns.forEach((btn) => {
@@ -65,7 +79,8 @@
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });
-    ['connection', 'history', 'settings'].forEach((name) => {
+    if (profileBtn) profileBtn.classList.toggle('active', target === 'profile');
+    ['connection', 'history', 'settings', 'profile'].forEach((name) => {
       const panel = document.getElementById(`mock-panel-${name}`);
       if (panel) panel.hidden = name !== target;
     });
@@ -77,6 +92,15 @@
   mockNavBtns.forEach((btn) => {
     btn.addEventListener('click', () => switchMockTab(btn.dataset.mockTab));
   });
+  if (profileBtn) {
+    profileBtn.addEventListener('click', () => switchMockTab('profile'));
+  }
+
+  // Clicking status pill in mockup jumps to Connection
+  const statusPill = document.getElementById('mock-status-pill');
+  if (statusPill) {
+    statusPill.addEventListener('click', () => switchMockTab('connection'));
+  }
 
   // Wi-Fi / Internet switcher inside Connection mock panel
   const connModeBtns = document.querySelectorAll('[data-conn-mode]');
@@ -91,11 +115,48 @@
     });
   });
 
-  // Toggle switches inside Settings mock panel
+  // Host vs Guest preview toggle inside Internet tab
+  const roleChips = document.querySelectorAll('[data-role-view]');
+  const hostCard = document.getElementById('mock-host-card');
+  const guestCard = document.getElementById('mock-guest-card');
+  const hostBadge = document.getElementById('mock-host-badge');
+  const guestBadge = document.getElementById('mock-guest-badge');
+  const hostActive = document.getElementById('mock-host-body-active');
+  const hostDim = document.getElementById('mock-host-body-dim');
+  const guestDim = document.getElementById('mock-guest-body-dim');
+  const guestActive = document.getElementById('mock-guest-body-active');
+  const guestTitle = document.getElementById('mock-guest-title');
+
+  roleChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const isHostView = chip.dataset.roleView === 'host';
+      roleChips.forEach((c) => c.classList.toggle('active', c === chip));
+      if (hostCard) hostCard.classList.toggle('is-dimmed', !isHostView);
+      if (guestCard) guestCard.classList.toggle('is-dimmed', isHostView);
+      if (hostBadge) hostBadge.hidden = !isHostView;
+      if (guestBadge) guestBadge.hidden = isHostView;
+      if (hostActive) hostActive.hidden = !isHostView;
+      if (hostDim) hostDim.hidden = isHostView;
+      if (guestDim) guestDim.hidden = !isHostView;
+      if (guestActive) guestActive.hidden = isHostView;
+      if (guestTitle) guestTitle.textContent = isHostView ? 'Join a Room' : 'Joined Room';
+    });
+  });
+
+  // Toggle switches inside Settings mock panel (with real sub-toggle visibility)
   document.querySelectorAll('.toggle').forEach((toggle) => {
     toggle.addEventListener('click', () => {
       const checked = toggle.classList.toggle('checked');
       toggle.setAttribute('aria-checked', String(checked));
+
+      if (toggle.id === 'mock-toggle-autolink') {
+        const sub = document.getElementById('mock-sub-prompt-link');
+        if (sub) sub.hidden = !checked;
+      }
+      if (toggle.id === 'mock-toggle-files') {
+        const cats = document.getElementById('mock-file-cats');
+        if (cats) cats.hidden = !checked;
+      }
     });
   });
 
@@ -105,7 +166,7 @@
   const syncBtnLabel = document.getElementById('mock-toggle-sync-label');
   const syncIcon = document.getElementById('mock-sync-icon');
   const syncIndicator = document.getElementById('mock-sync-indicator');
-  const statusPill = document.getElementById('mock-status-pill');
+  const stripDot = document.getElementById('mock-strip-dot');
   const statusLabel = document.getElementById('mock-status-label');
 
   if (syncBtn) {
@@ -123,9 +184,13 @@
         const span = syncIndicator.querySelector('span:last-child');
         if (span) span.textContent = isSyncing ? 'Active Syncing' : 'Sync Paused';
       }
+      if (stripDot) {
+        stripDot.classList.toggle('syncing', isSyncing);
+        stripDot.classList.toggle('offline', !isSyncing);
+      }
       if (statusPill) statusPill.classList.toggle('is-online', isSyncing);
-      if (statusLabel) statusLabel.textContent = isSyncing ? 'In Sync' : 'Paused';
-      showToast(isSyncing ? 'Live sync resumed' : 'Sync paused on this device');
+      if (statusLabel) statusLabel.textContent = isSyncing ? 'In Sync (2)' : 'Paused';
+      showToast(isSyncing ? 'Live sync resumed' : 'Sync paused — sending & receiving stopped');
     });
   }
 
@@ -141,7 +206,50 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.hidden = true;
-    }, 2400);
+    }, 2600);
+  }
+
+  // Interactive deferred file download inside History mockup
+  const dlBtn = document.getElementById('mock-file-download-btn');
+  const fileBadge = document.getElementById('mock-file-badge');
+  const fileProgressWrap = document.getElementById('mock-file-progress');
+  const fileProgressFill = document.getElementById('mock-file-progress-fill');
+  const fileProgressText = document.getElementById('mock-file-progress-text');
+  const fileActions = document.getElementById('mock-file-actions');
+  let fileDownloading = false;
+
+  if (dlBtn) {
+    dlBtn.addEventListener('click', () => {
+      if (fileDownloading) return;
+      fileDownloading = true;
+      if (fileProgressWrap) fileProgressWrap.hidden = false;
+      if (fileBadge) {
+        fileBadge.className = 'badge badge-blue';
+        fileBadge.textContent = '0%';
+      }
+      dlBtn.disabled = true;
+      dlBtn.textContent = 'Streaming…';
+      showToast('Streaming via LAN HTTP (64 KB chunks)');
+
+      let pct = 0;
+      const timer = setInterval(() => {
+        pct = Math.min(100, pct + 18);
+        if (fileProgressFill) fileProgressFill.style.width = `${pct}%`;
+        const mb = ((pct / 100) * 1.8).toFixed(1);
+        if (fileProgressText) fileProgressText.textContent = `${mb} MB / 1.8 MB · SHA-256`;
+        if (fileBadge) fileBadge.textContent = pct < 100 ? `${pct}%` : 'Saved';
+        if (pct >= 100) {
+          clearInterval(timer);
+          if (fileBadge) fileBadge.className = 'badge badge-green';
+          if (fileProgressWrap) fileProgressWrap.hidden = true;
+          if (fileActions) {
+            fileActions.innerHTML =
+              '<span class="mock-action-secondary">Folder</span><span class="mock-action-primary">Open</span>';
+          }
+          showToast('Saved architecture-diagram.png · SHA-256 verified');
+        }
+      }, 160);
+    });
   }
 
   // Simulate incoming clipboard item
@@ -155,17 +263,17 @@
     },
     {
       kind: 'url',
-      title: 'https://github.com/features/actions',
-      body: 'https://github.com/features/actions',
-      device: 'Studio-Win11',
-      copy: 'https://github.com/features/actions',
+      title: 'https://sagar-shetty21.github.io/ClipMesh/',
+      body: 'https://sagar-shetty21.github.io/ClipMesh/',
+      device: 'TL879',
+      copy: 'https://sagar-shetty21.github.io/ClipMesh/',
     },
     {
       kind: 'text',
-      title: 'Meeting summary: ship v0.1.0 landing page',
-      body: 'Meeting summary: ship v0.1.0 landing page first, then publish AppImage and DMG builds.',
+      title: 'Share files enabled on Wi-Fi (100 MB max)',
+      body: 'Share files enabled on Wi-Fi (100 MB max) — declined files stay in History to download later.',
       device: 'ThinkPad-Linux',
-      copy: 'Meeting summary: ship v0.1.0 landing page first, then publish AppImage and DMG builds.',
+      copy: 'Share files enabled on Wi-Fi (100 MB max) — declined files stay in History to download later.',
     },
   ];
   let simIndex = 0;
@@ -204,7 +312,6 @@
           : `<p class="clip-quote">"${escapeHtml(clip.body)}"</p>`;
 
     activeSlot.classList.remove('just-synced');
-    // Force reflow so animation replays cleanly
     void activeSlot.offsetWidth;
     activeSlot.classList.add('just-synced');
     activeSlot.innerHTML = `
@@ -219,7 +326,7 @@
       <div class="clip-card-foot">
         <span>Copied from ${escapeHtml(clip.device)} &middot; ${hhmm}</span>
         <div class="clip-badges">
-          <span class="badge badge-blue">text</span>
+          <span class="badge badge-blue">${clip.kind === 'url' ? 'auto-open' : 'text'}</span>
           <span class="badge badge-gray">${clip.copy.length} chars</span>
         </div>
       </div>
@@ -227,7 +334,11 @@
 
     bindCopyButtons(activeSlot);
     if (activeTime) activeTime.textContent = 'Updated just now';
-    showToast(`Synced from ${clip.device}`);
+    showToast(
+      clip.kind === 'url'
+        ? `Link from ${clip.device} — native prompt ready`
+        : `Synced from ${clip.device}`,
+    );
   }
 
   const simBtn = document.getElementById('mock-simulate-btn');
@@ -254,7 +365,7 @@
         t.classList.toggle('active', active);
         t.setAttribute('aria-selected', String(active));
       });
-      ['relay', 'build', 'protocol'].forEach((name) => {
+      ['build', 'relay', 'protocol', 'files'].forEach((name) => {
         const panel = document.getElementById(`code-panel-${name}`);
         if (panel) panel.hidden = name !== target;
       });
@@ -295,32 +406,4 @@
     });
   }
   bindCopyButtons(document);
-
-  // ── Live Flow Visualization Snippet Cycling ──────────────────────────────
-  const flowSource = document.getElementById('flow-source-snippet');
-  const flowTarget = document.getElementById('flow-target-snippet');
-  const flowSamples = [
-    'npm run tauri dev',
-    'https://clipmesh.local/docs',
-    'PORT=3001 node server.js',
-    'Room code: 8J2K5L',
-  ];
-  let flowIdx = 0;
-
-  if (flowSource && flowTarget) {
-    setInterval(() => {
-      flowIdx = (flowIdx + 1) % flowSamples.length;
-      const sample = flowSamples[flowIdx];
-      flowSource.style.opacity = '0';
-      flowTarget.style.opacity = '0';
-      setTimeout(() => {
-        flowSource.textContent = sample;
-        flowSource.style.opacity = '1';
-      }, 180);
-      setTimeout(() => {
-        flowTarget.textContent = `Ready to paste → ${sample}`;
-        flowTarget.style.opacity = '1';
-      }, 520);
-    }, 3200);
-  }
 })();
