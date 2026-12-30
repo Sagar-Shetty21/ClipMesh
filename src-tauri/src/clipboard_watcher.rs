@@ -13,7 +13,7 @@ use crate::state::ManagedState;
 /// Spawns the clipboard polling loop in a dedicated Tokio task.
 /// Polls every 400 ms; detects changes by SHA-256 hashing the text content.
 pub fn start_clipboard_watcher(app: AppHandle) {
-    tokio::spawn(async move {
+    tauri::async_runtime::spawn(async move {
         let mut clipboard = match Clipboard::new() {
             Ok(c) => c,
             Err(e) => {
@@ -49,7 +49,7 @@ pub fn start_clipboard_watcher(app: AppHandle) {
             };
 
             // Check if different from last seen
-            let (changed, sync_enabled, allowed, device_id) = {
+            let (changed, sync_enabled, allowed, device_id, watch_files, has_lan_peers, last_file_sig) = {
                 let state = app.state::<ManagedState>();
                 let guard = state.0.lock().unwrap();
                 let changed = guard.last_clip_hash != hash;
@@ -58,6 +58,9 @@ pub fn start_clipboard_watcher(app: AppHandle) {
                     guard.sync_enabled,
                     guard.allowed_content_types.clone(),
                     guard.device_id.clone(),
+                    guard.file_share_settings.enabled && guard.file_share_settings.watch_clipboard,
+                    !guard.peers.is_empty(),
+                    guard.last_file_clip_hash.clone(),
                 )
             };
 
@@ -72,6 +75,25 @@ pub fn start_clipboard_watcher(app: AppHandle) {
                 guard.last_clip_hash = hash;
             }
 
+            // Detect Ctrl+C file copies directly from clipboard text (works even without wl-paste/xclip)
+            if sync_enabled && watch_files && has_lan_peers {
+                let file_paths = crate::file_share::extract_copied_file_paths(&text);
+                if !file_paths.is_empty() {
+                    let sig = crate::file_share::file_selection_signature(&file_paths);
+                    if sig != last_file_sig {
+                        {
+                            let state = app.state::<ManagedState>();
+                            state.0.lock().unwrap().last_file_clip_hash = sig;
+                        }
+                        if let Err(e) = crate::file_share::offer_files(app.clone(), file_paths).await {
+                            let _ = app.emit("file_share_notice", e);
+                        }
+                    }
+                    // Do not broadcast the raw file path as a text snippet
+                    continue;
+                }
+            }
+
             // Content-type check
             if !allowed.contains(&ContentType::Text) {
                 continue;
@@ -83,6 +105,7 @@ pub fn start_clipboard_watcher(app: AppHandle) {
                 payload: text.clone(),
                 source_device_id: device_id.clone(),
                 timestamp: Utc::now(),
+                file_meta: None,
             };
 
             // Add to local history
@@ -98,6 +121,8 @@ pub fn start_clipboard_watcher(app: AppHandle) {
             // Broadcast to peers (only if sync enabled)
             if sync_enabled {
                 crate::sync_engine::broadcast_to_peers(&app, MeshMessage::ClipSync { item });
+            } else {
+                println!("[clipboard_watcher] Sync disabled — kept clip local only");
             }
         }
     });

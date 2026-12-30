@@ -13,8 +13,9 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri           = { version = "2", features = ["protocol-asset"] }
+tauri           = { version = "2", features = [] }
 tauri-plugin-opener = "2"
+tauri-plugin-dialog = { version = "2", default-features = false, features = ["xdg-portal"] }
 
 # Serialization
 serde           = { version = "1", features = ["derive"] }
@@ -27,8 +28,9 @@ futures-util    = "0.3"
 # Clipboard
 arboard         = "3"
 
-# WebSocket (LAN peer-to-peer + relay client)
-tokio-tungstenite = { version = "0.24", features = [] }
+# WebSocket (LAN peer-to-peer + relay client with TLS for wss://)
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
+rustls            = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 
 # mDNS device discovery
 mdns-sd         = "0.11"

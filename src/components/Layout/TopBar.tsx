@@ -6,13 +6,27 @@ const PAGE_TITLES: Record<string, string> = {
   connection: 'Connection',
   history:    'Clipboard History',
   settings:   'Settings',
+  profile:    'Profile & System',
   error:      'Sync Status',
 };
 
 export default function TopBar() {
-  const { currentPage, syncEnabled, room } = useAppStore();
+  const { currentPage, setPage, syncEnabled, room, selfDeviceId } = useAppStore();
 
-  const isOnline = syncEnabled && room;
+  const peerCount = room
+    ? room.devices.filter((d) => d.id !== selfDeviceId).length
+    : 0;
+  const isInSync = Boolean(syncEnabled && room && peerCount > 0);
+  const isWaiting = Boolean(syncEnabled && room && peerCount === 0);
+  const isPaused = Boolean(!syncEnabled && room);
+
+  const pillLabel = isInSync
+    ? `In Sync (${peerCount})`
+    : isWaiting
+      ? 'Waiting for peer'
+      : isPaused
+        ? 'Paused'
+        : 'Offline';
 
   return (
     <header className="topbar">
@@ -20,17 +34,24 @@ export default function TopBar() {
 
       <div className="flex items-center gap-2">
         {/* Sync status pill */}
-        <div
+        <button
+          type="button"
+          onClick={() => setPage('connection')}
+          title="View active connections"
           className={clsx(
-            'flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium',
-            isOnline
-              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-              : 'bg-gray-100 text-gray-500 border border-gray-200',
+            'flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium transition-colors',
+            isInSync
+              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+              : isWaiting
+                ? 'bg-primary-50 text-primary-700 border border-primary-200 hover:bg-primary-100'
+                : isPaused
+                  ? 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'
+                  : 'bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200',
           )}
         >
-          {isOnline ? <Cloud size={12} /> : <CloudOff size={12} />}
-          {isOnline ? 'In Sync' : 'Offline'}
-        </div>
+          {isInSync || isWaiting ? <Cloud size={12} /> : <CloudOff size={12} />}
+          {pillLabel}
+        </button>
 
         {/* Notification bell */}
         <button id="btn-notifications" className="btn-icon relative" title="Notifications">
@@ -38,9 +59,22 @@ export default function TopBar() {
         </button>
 
         {/* Profile */}
-        <button id="btn-profile" className="btn-icon" title="Profile">
-          <div className="w-6 h-6 rounded-full bg-primary-200 flex items-center justify-center">
-            <User size={13} className="text-primary-700" />
+        <button
+          id="btn-profile"
+          className={clsx('btn-icon', currentPage === 'profile' && 'bg-primary-50')}
+          title="Device Profile & System Info"
+          onClick={() => setPage('profile')}
+        >
+          <div
+            className={clsx(
+              'w-6 h-6 rounded-full flex items-center justify-center transition-colors',
+              currentPage === 'profile' ? 'bg-mesh-blue' : 'bg-primary-200',
+            )}
+          >
+            <User
+              size={13}
+              className={currentPage === 'profile' ? 'text-white' : 'text-primary-700'}
+            />
           </div>
         </button>
       </div>

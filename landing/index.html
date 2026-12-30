@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="ClipMesh — A cross-platform desktop app that gives all your devices a shared, live clipboard history over local Wi-Fi or the internet."
+    />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="icon" type="image/png" href="clipmesh-icon.png" />
+    <title>ClipMesh — Copy once. Paste on every screen.</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- ── Sticky Navigation ── -->
+    <header class="site-header" id="site-header">
+      <div class="container nav-inner">
+        <a href="#top" class="brand" aria-label="ClipMesh home">
+          <img src="clipmesh-icon.png" alt="" class="brand-mark" style="object-fit: cover; background: none;" />
+          <span class="brand-name">ClipMesh</span>
+          <span class="brand-version">v0.1.0</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#modes">Sync Modes</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#features">Features</a>
+          <a href="#self-host">Self-Host</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="#self-host" class="btn btn-ghost btn-sm nav-source">Source &amp; Relay</a>
+          <a href="#download" class="btn btn-primary btn-sm">Get ClipMesh</a>
+          <button
+            class="mobile-menu-btn"
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-drawer" id="mobile-drawer" hidden>
+        <a href="#modes">Sync Modes</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#features">Features</a>
+        <a href="#self-host">Self-Host</a>
+        <a href="#download" class="btn btn-primary w-full">Get ClipMesh</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ── Hero Section ── -->
+      <section class="hero">
+        <div class="hero-bg" aria-hidden="true">
+          <div class="hero-grid"></div>
+          <div class="hero-glow hero-glow-1"></div>
+          <div class="hero-glow hero-glow-2"></div>
+        </div>
+
+        <div class="container hero-content">
+          <div class="eyebrow">
+            <span class="status-dot syncing"></span>
+            <span>Cross-platform desktop app &middot; Tauri 2 + Rust</span>
+          </div>
+
+          <h1 class="hero-title">
+            Copy once.<br />
+            <span class="text-gradient">Paste on every screen.</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            ClipMesh gives your devices a shared, live clipboard history. Sync instantly over
+            local Wi-Fi with zero configuration, or bridge screens anywhere using a 6-character
+            room code.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#download" class="btn btn-primary btn-lg">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Download v0.1.0
+            </a>
+            <button type="button" class="btn btn-secondary btn-lg" id="hero-try-demo">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 3 20 12 6 21 6 3" />
+              </svg>
+              Simulate Live Sync
+            </button>
+          </div>
+
+          <p class="hero-meta">
+            <span>Windows, macOS &amp; Linux</span>
+            <span class="meta-sep" aria-hidden="true">&middot;</span>
+            <span>No account required</span>
+            <span class="meta-sep" aria-hidden="true">&middot;</span>
+            <span>Zero-retention relay</span>
+          </p>
+
+          <!-- Interactive Desktop App Preview -->
+          <div class="app-preview-wrap">
+            <div class="preview-hint">
+              <span class="preview-hint-dot"></span>
+              Interactive preview &mdash; click tabs, toggle sync, or copy a clip
+            </div>
+
+            <div class="app-window" role="region" aria-label="Interactive ClipMesh app preview">
+              <!-- macOS-style subtle window chrome -->
+              <div class="window-chrome">
+                <div class="window-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="window-title">ClipMesh</span>
+                <span class="window-pill">Live Demo</span>
+              </div>
+
+              <div class="mock-shell">
+                <!-- Mock Sidebar -->
+                <aside class="mock-sidebar">
+                  <div class="mock-logo">
+                    <img src="clipmesh-icon.png" alt="" class="brand-mark brand-mark-sm" style="object-fit: cover; background: none;" />
+                    <span class="mock-logo-text">ClipMesh</span>
+                  </div>
+                  <p class="mock-version">v0.1.0</p>
+
+                  <div class="mock-sync-indicator" id="mock-sync-indicator">
+                    <span class="status-dot syncing"></span>
+                    <span>Active Syncing</span>
+                  </div>
+
+                  <div class="mock-nav" role="tablist" aria-label="App preview sections">
+                    <button
+                      type="button"
+                      class="mock-nav-item"
+                      role="tab"
+                      aria-selected="false"
+                      data-mock-tab="connection"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                        <path d="M21 3v5h-5" />
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                        <path d="M8 16H3v5" />
+                      </svg>
+                      Connection
+                    </button>
+                    <button
+                      type="button"
+                      class="mock-nav-item active"
+                      role="tab"
+                      aria-selected="true"
+                      data-mock-tab="history"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M12 7v5l4 2" />
+                      </svg>
+                      History
+                    </button>
+                    <button
+                      type="button"
+                      class="mock-nav-item"
+                      role="tab"
+                      aria-selected="false"
+                      data-mock-tab="settings"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.08H21a2 2 0 1 1 0 4h-.09c-.65.06-1.16.48-1.51 1Z" />
+                      </svg>
+                      Settings
+                    </button>
+                  </div>
+
+                  <div class="mock-sidebar-footer">
+                    <button
+                      type="button"
+                      class="mock-pause-btn is-syncing"
+                      id="mock-toggle-sync"
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="mock-sync-icon">
+                        <rect x="6" y="4" width="4" height="16" rx="1" />
+                        <rect x="14" y="4" width="4" height="16" rx="1" />
+                      </svg>
+                      <span id="mock-toggle-sync-label">Pause Sync</span>
+                    </button>
+                  </div>
+                </aside>
+
+                <!-- Mock Main Panel -->
+                <div class="mock-main">
+                  <div class="mock-topbar">
+                    <span class="mock-topbar-title" id="mock-topbar-title">Clipboard History</span>
+                    <div class="mock-topbar-right">
+                      <span class="mock-status-pill is-online" id="mock-status-pill">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                        </svg>
+                        <span id="mock-status-label">In Sync</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Panel: History -->
+                  <div class="mock-panel" id="mock-panel-history" role="tabpanel">
+                    <div class="mock-sync-strip">
+                      <div class="mock-device-chips" aria-hidden="true">
+                        <span style="opacity: 0.45"></span>
+                        <span style="opacity: 0.72"></span>
+                        <span style="opacity: 1"></span>
+                      </div>
+                      <span>Syncing between 3 devices</span>
+                      <span class="status-dot syncing"></span>
+                      <button type="button" class="mock-simulate-link" id="mock-simulate-btn">
+                        + Simulate incoming clip
+                      </button>
+                    </div>
+
+                    <div class="mock-scroll" id="mock-history-list">
+                      <div class="mock-section-row">
+                        <span class="mock-section-label">Active Clipboard</span>
+                        <span class="mock-time-label" id="mock-active-time">Updated just now</span>
+                      </div>
+
+                      <div class="clip-card active" id="mock-active-slot">
+                        <div class="clip-card-head">
+                          <div class="clip-card-title-wrap">
+                            <span class="clip-type-icon clip-type-code" aria-hidden="true">&lt;/&gt;</span>
+                            <span class="clip-card-title">const roomCode = generateRoomCode();</span>
+                          </div>
+                          <button type="button" class="clip-copy-btn" data-copy="const roomCode = generateRoomCode();&#10;await connectRelay(roomCode, { maxDevices: 5 });" aria-label="Copy code snippet">
+                            Copy
+                          </button>
+                        </div>
+                        <pre class="clip-code">const roomCode = generateRoomCode();
+await connectRelay(roomCode, { maxDevices: 5 });</pre>
+                        <div class="clip-card-foot">
+                          <span>Copied from ThinkPad-Linux &middot; 14:22</span>
+                          <div class="clip-badges">
+                            <span class="badge badge-blue">text</span>
+                            <span class="badge badge-gray">85 chars</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mock-section-row mock-section-spaced">
+                        <span class="mock-section-label">Earlier Today</span>
+                      </div>
+
+                      <div class="clip-card">
+                        <div class="clip-card-head">
+                          <div class="clip-card-title-wrap">
+                            <span class="clip-type-icon clip-type-url" aria-hidden="true">&#8599;</span>
+                            <span class="clip-card-title">https://tauri.app/start/</span>
+                          </div>
+                          <button type="button" class="clip-copy-btn" data-copy="https://tauri.app/start/" aria-label="Copy URL">
+                            Copy
+                          </button>
+                        </div>
+                        <p class="clip-url">https://tauri.app/start/</p>
+                        <div class="clip-card-foot">
+                          <span>Copied from MacBook-Pro &middot; 14:09</span>
+                          <div class="clip-badges">
+                            <span class="badge badge-blue">text</span>
+                            <span class="badge badge-gray">24 chars</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="clip-card">
+                        <div class="clip-card-head">
+                          <div class="clip-card-title-wrap">
+                            <span class="clip-type-icon clip-type-text" aria-hidden="true">&para;</span>
+                            <span class="clip-card-title">Design review notes for v0.1 release</span>
+                          </div>
+                          <button type="button" class="clip-copy-btn" data-copy="Design review notes: confirm mDNS discovery fallback on guest Wi-Fi before tagging v0.1." aria-label="Copy note">
+                            Copy
+                          </button>
+                        </div>
+                        <p class="clip-quote">"Design review notes: confirm mDNS discovery fallback on guest Wi-Fi before tagging v0.1."</p>
+                        <div class="clip-card-foot">
+                          <span>Copied from Desktop-Win11 &middot; 13:47</span>
+                          <div class="clip-badges">
+                            <span class="badge badge-blue">text</span>
+                            <span class="badge badge-gray">88 chars</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Panel: Connection -->
+                  <div class="mock-panel" id="mock-panel-connection" role="tabpanel" hidden>
+                    <div class="mock-scroll">
+                      <div class="mock-conn-head">
+                        <h3>Connect Devices</h3>
+                        <p>Sync your clipboard across all your screens instantly.</p>
+                        <div class="mock-pill-switch">
+                          <button type="button" class="tab-pill active" data-conn-mode="wifi">Wi-Fi</button>
+                          <button type="button" class="tab-pill" data-conn-mode="internet">Internet</button>
+                        </div>
+                      </div>
+
+                      <div id="mock-conn-wifi" class="mock-conn-card">
+                        <div class="mock-conn-status">
+                          <span><span class="status-dot syncing"></span> Searching via mDNS</span>
+                          <span class="mock-ghost-link">_clipmesh._tcp.local.</span>
+                        </div>
+                        <div class="mock-device-row">
+                          <div class="mock-device-icon">L</div>
+                          <div class="mock-device-info">
+                            <strong>ThinkPad-Linux</strong>
+                            <span>Local Network &middot; ws://192.168.1.18:49152</span>
+                          </div>
+                          <span class="badge badge-green">Connected</span>
+                        </div>
+                        <div class="mock-device-row">
+                          <div class="mock-device-icon">M</div>
+                          <div class="mock-device-info">
+                            <strong>MacBook-Pro</strong>
+                            <span>Local Network &middot; ws://192.168.1.24:49152</span>
+                          </div>
+                          <span class="badge badge-green">Connected</span>
+                        </div>
+                        <div class="mock-device-row">
+                          <div class="mock-device-icon">W</div>
+                          <div class="mock-device-info">
+                            <strong>Studio-Win11</strong>
+                            <span>Local Network &middot; ws://192.168.1.42:49152</span>
+                          </div>
+                          <button type="button" class="mock-connect-btn">Connect</button>
+                        </div>
+                      </div>
+
+                      <div id="mock-conn-internet" class="mock-internet-grid" hidden>
+                        <div class="mock-conn-card">
+                          <h4>Host a Room</h4>
+                          <p class="mock-small-muted">Share this 6-character code with your other devices to bridge over the relay.</p>
+                          <div class="code-digits" aria-label="Room code 8J2K5L">
+                            <span>8</span><span>J</span><span>2</span><span>K</span><span>5</span><span>L</span>
+                          </div>
+                          <button type="button" class="clip-copy-btn" data-copy="8J2K5L">Copy room code</button>
+                        </div>
+                        <div class="mock-conn-card">
+                          <h4>Join a Room</h4>
+                          <p class="mock-small-muted">Enter a room code from another device to join its live sync tunnel.</p>
+                          <div class="mock-fake-input">EX: 8J2K5L</div>
+                          <div class="mock-room-active"><span class="status-dot online"></span> 3 devices in room</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Panel: Settings -->
+                  <div class="mock-panel" id="mock-panel-settings" role="tabpanel" hidden>
+                    <div class="mock-scroll">
+                      <div class="mock-conn-card">
+                        <h4 style="margin-bottom: 10px">Sync Preferences</h4>
+                        <div class="mock-setting-row">
+                          <div>
+                            <strong>Sync Text</strong>
+                            <span>Automatically share copied text snippets</span>
+                          </div>
+                          <button type="button" class="toggle checked" role="switch" aria-checked="true" aria-label="Toggle Sync Text">
+                            <span class="toggle-thumb"></span>
+                          </button>
+                        </div>
+                        <div class="mock-setting-row">
+                          <div>
+                            <strong>Sync Images</strong>
+                            <span>PNG, JPG &amp; WebP filtering preference</span>
+                          </div>
+                          <button type="button" class="toggle checked" role="switch" aria-checked="true" aria-label="Toggle Sync Images">
+                            <span class="toggle-thumb"></span>
+                          </button>
+                        </div>
+                        <div class="mock-setting-row">
+                          <div>
+                            <strong>Sync Links</strong>
+                            <span>Highlight &amp; share copied URLs</span>
+                          </div>
+                          <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Toggle Sync Links">
+                            <span class="toggle-thumb"></span>
+                          </button>
+                        </div>
+                        <div class="mock-setting-row mock-setting-last">
+                          <div>
+                            <strong>Clear history on exit</strong>
+                            <span>Wipe local clipboard cache when closed</span>
+                          </div>
+                          <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Toggle Clear history on exit">
+                            <span class="toggle-thumb"></span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Live Sync Toast -->
+                  <div class="mock-toast" id="mock-toast" hidden aria-live="polite">
+                    <span class="mock-toast-spinner" aria-hidden="true"></span>
+                    <span id="mock-toast-text">Synced from MacBook-Pro</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Key Numbers Strip ── -->
+      <section class="stats-strip" aria-label="Key technical highlights">
+        <div class="container stats-grid">
+          <div class="stat-item reveal">
+            <span class="stat-value">400ms</span>
+            <span class="stat-label">Native Rust clipboard poll loop with SHA-256 deduplication</span>
+          </div>
+          <div class="stat-item reveal">
+            <span class="stat-value">0-config</span>
+            <span class="stat-label">Automatic local device discovery via mDNS / DNS-SD</span>
+          </div>
+          <div class="stat-item reveal">
+            <span class="stat-value">6 chars</span>
+            <span class="stat-label">Unambiguous room codes for internet sync across networks</span>
+          </div>
+          <div class="stat-item reveal">
+            <span class="stat-value">0 bytes</span>
+            <span class="stat-label">Clipboard history stored on the relay server</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Dual Sync Modes ── -->
+      <section class="section" id="modes">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="section-eyebrow">Sync Modes</span>
+            <h2>Two ways to connect your screens</h2>
+            <p>Stay completely peer-to-peer on the same network, or bridge devices across the internet with a minimal stateless relay.</p>
+          </div>
+
+          <div class="modes-grid">
+            <!-- LAN Mode -->
+            <article class="mode-card reveal">
+              <div class="mode-icon mode-icon-blue" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+                  <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+                  <line x1="12" y1="20" x2="12.01" y2="20" />
+                </svg>
+              </div>
+              <div class="mode-badge-row">
+                <span class="badge badge-green">Peer-to-Peer</span>
+                <span class="mono-tag">_clipmesh._tcp.local.</span>
+              </div>
+              <h3>Local Wi-Fi Sync</h3>
+              <p>
+                Open ClipMesh on two devices connected to the same Wi-Fi or LAN. Built-in mDNS
+                discovery finds nearby peers automatically and opens a direct WebSocket channel
+                &mdash; no IP typing, no router rules, no cloud hops.
+              </p>
+              <ul class="check-list">
+                <li>Zero-configuration device discovery via <code>mdns-sd</code></li>
+                <li>Direct peer-to-peer transport via <code>tokio-tungstenite</code></li>
+                <li>Traffic stays entirely inside your local network</li>
+              </ul>
+              <div class="mode-diagram" aria-hidden="true">
+                <div class="diag-node">Laptop</div>
+                <div class="diag-line"><span>Direct WS</span></div>
+                <div class="diag-node">Desktop</div>
+              </div>
+            </article>
+
+            <!-- Internet Mode -->
+            <article class="mode-card reveal">
+              <div class="mode-icon mode-icon-indigo" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+              </div>
+              <div class="mode-badge-row">
+                <span class="badge badge-blue">Relay Mode</span>
+                <span class="mono-tag">Room code &middot; 6 chars</span>
+              </div>
+              <h3>Internet Room Sync</h3>
+              <p>
+                Working across separate networks, offices, or a VPN? Host a room to generate a
+                short 6-character code, enter it on your other devices, and sync through the
+                lightweight WebSocket relay. Self-host it in one minute.
+              </p>
+              <ul class="check-list">
+                <li>Unambiguous room code charset (no 0/O or 1/I confusion)</li>
+                <li>Ephemeral rooms auto-delete as soon as the last device leaves</li>
+                <li>Pure in-memory message forwarder &mdash; never writes to disk</li>
+              </ul>
+              <div class="mode-diagram" aria-hidden="true">
+                <div class="diag-node">Office</div>
+                <div class="diag-line"><span>8J2K5L</span></div>
+                <div class="diag-node diag-relay">Relay</div>
+                <div class="diag-line"><span>ws://</span></div>
+                <div class="diag-node">Home</div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── How It Works ── -->
+      <section class="section section-tinted" id="how-it-works">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="section-eyebrow">How It Works</span>
+            <h2>From copy to paste in three steps</h2>
+            <p>No browser extensions, no drag-and-drop web apps, no manual send button.</p>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card reveal">
+              <span class="step-num">01</span>
+              <h3>Connect your devices</h3>
+              <p>
+                Pick a nearby screen discovered on local Wi-Fi, or create a room and enter the
+                6-character code on your second machine.
+              </p>
+            </div>
+            <div class="step-card reveal">
+              <span class="step-num">02</span>
+              <h3>Copy like you always do</h3>
+              <p>
+                Press <code>Ctrl+C</code> or <code>Cmd+C</code> in any app. The Rust watcher
+                detects changes every 400ms using SHA-256 hashing and skips duplicate loops.
+              </p>
+            </div>
+            <div class="step-card reveal">
+              <span class="step-num">03</span>
+              <h3>Paste anywhere immediately</h3>
+              <p>
+                Connected peers receive the update in real time and write it straight to their OS
+                clipboard &mdash; plus keep it organized in your shared history.
+              </p>
+            </div>
+          </div>
+
+          <!-- Live Mesh Flow Visual -->
+          <div class="mesh-flow reveal" aria-label="Live clipboard flow visualization">
+            <div class="mesh-device">
+              <div class="mesh-device-top">
+                <span class="status-dot online"></span>
+                <span>Source &middot; ThinkPad-Linux</span>
+              </div>
+              <div class="mesh-snippet" id="flow-source-snippet">npm run tauri dev</div>
+            </div>
+
+            <div class="mesh-connector" aria-hidden="true">
+              <span class="mesh-beam"></span>
+              <span class="mesh-packet">CLIP_SYNC</span>
+            </div>
+
+            <div class="mesh-device mesh-device-target">
+              <div class="mesh-device-top">
+                <span class="status-dot syncing"></span>
+                <span>Peer &middot; MacBook-Pro</span>
+              </div>
+              <div class="mesh-snippet" id="flow-target-snippet">Ready to paste &rarr; npm run tauri dev</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Features Bento Grid ── -->
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="section-eyebrow">Built for Everyday Flow</span>
+            <h2>Everything a shared clipboard needs</h2>
+            <p>Focused, lightweight tooling crafted in Rust and React without bloated cloud suites.</p>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-card feature-wide reveal">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="2" width="6" height="4" rx="1" />
+                  <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2" />
+                  <path d="M12 11h4" />
+                  <path d="M12 16h4" />
+                  <path d="M8 11h.01" />
+                  <path d="M8 16h.01" />
+                </svg>
+              </div>
+              <h3>Smart Clipboard History</h3>
+              <p>
+                Every synced clip is grouped by Active, Earlier Today, and Older. URLs, code
+                snippets, and plain text are automatically formatted with source device, timestamp,
+                and one-click re-copy.
+              </p>
+              <div class="mini-tags">
+                <span class="badge badge-blue">Code preview</span>
+                <span class="badge badge-blue">URL detection</span>
+                <span class="badge badge-gray">Char count</span>
+                <span class="badge badge-green">Device attribution</span>
+              </div>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <h3>Loop Prevention</h3>
+              <p>
+                SHA-256 content hashing and an internal write guard prevent your devices from
+                ping-ponging the same clip endlessly back and forth.
+              </p>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="21" x2="4" y2="14" />
+                  <line x1="4" y1="10" x2="4" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12" y2="3" />
+                  <line x1="20" y1="21" x2="20" y2="16" />
+                  <line x1="20" y1="12" x2="20" y2="3" />
+                  <line x1="1" y1="14" x2="7" y2="14" />
+                  <line x1="9" y1="8" x2="15" y2="8" />
+                  <line x1="17" y1="16" x2="23" y2="16" />
+                </svg>
+              </div>
+              <h3>Content-Type Controls</h3>
+              <p>
+                Toggle text, image, and link sync independently in Preferences to match how you
+                work on each room.
+              </p>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="4" width="4" height="16" rx="1" />
+                  <rect x="14" y="4" width="4" height="16" rx="1" />
+                </svg>
+              </div>
+              <h3>Instant Sync Pause</h3>
+              <p>
+                About to copy a password or sensitive token? Pause syncing straight from the
+                sidebar without leaving your room or disconnecting peers.
+              </p>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+              </div>
+              <h3>Tauri 2 + Rust Core</h3>
+              <p>
+                Uses native OS clipboard access via <code>arboard</code> and async Tokio
+                WebSockets instead of bundling an entire Chromium instance.
+              </p>
+            </article>
+
+            <article class="feature-card feature-wide reveal">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
+                  <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
+                  <line x1="6" y1="6" x2="6.01" y2="6" />
+                  <line x1="6" y1="18" x2="6.01" y2="18" />
+                </svg>
+              </div>
+              <h3>Transparent, Minimal Relay</h3>
+              <p>
+                The entire internet relay server is ~140 lines of Node.js and <code>ws</code>.
+                Deploy your own instance on Railway, Render, or any VPS with <code>pm2</code> &mdash;
+                rooms live strictly in memory and vanish when everyone disconnects.
+              </p>
+              <div class="mini-tags">
+                <span class="badge badge-gray">Node.js 18+</span>
+                <span class="badge badge-gray">ws</span>
+                <span class="badge badge-green">Zero persistence</span>
+                <span class="badge badge-blue">Self-hostable</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Self-Host & Tech Stack (Dark Technical Band) ── -->
+      <section class="section section-dark" id="self-host">
+        <div class="container">
+          <div class="section-head section-head-dark reveal">
+            <span class="section-eyebrow eyebrow-dark">For Developers</span>
+            <h2>Simple architecture. Easy to self-host.</h2>
+            <p>Inspect every line, run your own relay server, or build ClipMesh directly from source.</p>
+          </div>
+
+          <div class="code-workbench reveal">
+            <div class="code-tabs" role="tablist" aria-label="Developer commands">
+              <button type="button" class="code-tab active" role="tab" aria-selected="true" data-code-tab="relay">
+                Relay Server
+              </button>
+              <button type="button" class="code-tab" role="tab" aria-selected="false" data-code-tab="build">
+                Build Desktop App
+              </button>
+              <button type="button" class="code-tab" role="tab" aria-selected="false" data-code-tab="protocol">
+                Message Protocol
+              </button>
+            </div>
+
+            <div class="code-panel" id="code-panel-relay" role="tabpanel">
+              <div class="code-panel-head">
+                <span>relay-server/ &mdash; Node.js WebSocket relay</span>
+                <button type="button" class="code-copy-btn" data-copy="cd relay-server&#10;npm install&#10;PORT=3001 npm start">Copy</button>
+              </div>
+              <pre><code><span class="c-muted"># Start the stateless relay on ws://0.0.0.0:3001</span>
+<span class="c-kw">cd</span> relay-server
+npm install
+PORT=3001 npm start
+
+<span class="c-muted"># Or keep it running with pm2 on your own server</span>
+pm2 start server.js --name clipmesh-relay</code></pre>
+            </div>
+
+            <div class="code-panel" id="code-panel-build" role="tabpanel" hidden>
+              <div class="code-panel-head">
+                <span>Tauri 2 &mdash; local development &amp; release build</span>
+                <button type="button" class="code-copy-btn" data-copy="npm install&#10;npm run tauri dev&#10;npm run tauri build">Copy</button>
+              </div>
+              <pre><code><span class="c-muted"># Install frontend dependencies</span>
+npm install
+
+<span class="c-muted"># Run desktop app with Rust + Vite hot reload</span>
+npm run tauri dev
+
+<span class="c-muted"># Bundle installers for your OS</span>
+npm run tauri build</code></pre>
+            </div>
+
+            <div class="code-panel" id="code-panel-protocol" role="tabpanel" hidden>
+              <div class="code-panel-head">
+                <span>JSON WebSocket wire protocol</span>
+                <button type="button" class="code-copy-btn" data-copy='{ "type": "CLIP_SYNC", "item": { "contentType": "text", "payload": "Hello" } }'>Copy</button>
+              </div>
+              <pre><code><span class="c-muted">// Room lifecycle &amp; real-time sync messages</span>
+CREATE_ROOM     <span class="c-muted">client &rarr; relay</span>   <span class="c-str">Create room with 6-char code</span>
+JOIN_ROOM       <span class="c-muted">client &rarr; relay</span>   <span class="c-str">Join existing room by code</span>
+HELLO / BYE     <span class="c-muted">client &harr; relay</span>   <span class="c-str">Device presence announcements</span>
+CLIP_SYNC       <span class="c-muted">client &harr; relay</span>   <span class="c-str">Broadcast clipboard item to peers</span>
+SETTINGS_UPDATE <span class="c-muted">client &harr; relay</span>   <span class="c-str">Sync room content-type rules</span></code></pre>
+            </div>
+          </div>
+
+          <!-- Tech Stack Pills -->
+          <div class="stack-row reveal">
+            <span class="stack-label">Powered by</span>
+            <div class="stack-pills">
+              <span class="stack-pill">Tauri 2</span>
+              <span class="stack-pill">Rust</span>
+              <span class="stack-pill">React 19</span>
+              <span class="stack-pill">TypeScript</span>
+              <span class="stack-pill">Tailwind CSS</span>
+              <span class="stack-pill">Zustand</span>
+              <span class="stack-pill">arboard</span>
+              <span class="stack-pill">mdns-sd</span>
+              <span class="stack-pill">tokio-tungstenite</span>
+              <span class="stack-pill">Node.js + ws</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Download / Get Started ── -->
+      <section class="section" id="download">
+        <div class="container">
+          <div class="cta-banner reveal">
+            <span class="section-eyebrow">Early MVP &middot; v0.1.0</span>
+            <h2>Start syncing your screens today</h2>
+            <p>
+              ClipMesh is currently in v0.1.0 MVP. Download slots below are ready for your
+              packaged installers &mdash; right now you can build natively from source in minutes.
+            </p>
+
+            <div class="platform-grid">
+              <div class="platform-card">
+                <div class="platform-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="14" rx="2" />
+                    <path d="M8 21h8" />
+                    <path d="M12 18v3" />
+                  </svg>
+                </div>
+                <h3>Linux</h3>
+                <p>AppImage / .deb via Tauri</p>
+                <a href="#self-host" class="btn btn-secondary btn-sm w-full">Build for Linux</a>
+              </div>
+
+              <div class="platform-card">
+                <div class="platform-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" />
+                    <path d="M8 21h8" />
+                    <path d="M12 17v4" />
+                  </svg>
+                </div>
+                <h3>macOS</h3>
+                <p>.dmg bundle via Tauri</p>
+                <a href="#self-host" class="btn btn-secondary btn-sm w-full">Build for macOS</a>
+              </div>
+
+              <div class="platform-card">
+                <div class="platform-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="8" height="8" rx="1" />
+                    <rect x="13" y="3" width="8" height="8" rx="1" />
+                    <rect x="3" y="13" width="8" height="8" rx="1" />
+                    <rect x="13" y="13" width="8" height="8" rx="1" />
+                  </svg>
+                </div>
+                <h3>Windows</h3>
+                <p>.msi / .exe via Tauri</p>
+                <a href="#self-host" class="btn btn-secondary btn-sm w-full">Build for Windows</a>
+              </div>
+            </div>
+
+            <div class="roadmap-note">
+              <strong>Roadmap notes:</strong> Full binary image/document clipboard watching,
+              end-to-end payload encryption, and prebuilt GitHub release installers are next up
+              beyond the v0.1.0 text-sync MVP.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ── Footer ── -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <a href="#top" class="brand">
+            <img src="clipmesh-icon.png" alt="" class="brand-mark brand-mark-sm" style="object-fit: cover; background: none;" />
+            <span class="brand-name">ClipMesh</span>
+          </a>
+          <p class="footer-tagline">Shared, live clipboard history across all your devices.</p>
+        </div>
+
+        <div class="footer-links">
+          <a href="#modes">Sync Modes</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#features">Features</a>
+          <a href="#self-host">Self-Host</a>
+          <a href="#download">Download</a>
+        </div>
+
+        <p class="footer-copy">ClipMesh v0.1.0 &middot; Built with Tauri 2 &amp; React</p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

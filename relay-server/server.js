@@ -35,33 +35,55 @@ wss.on('connection', (ws) => {
 
     switch (msg.type) {
       case 'CREATE_ROOM': {
-        const { room_code, settings } = msg;
+        const room_code = String(msg.room_code || '').trim().toUpperCase();
+        const settings = msg.settings || {};
+        if (!room_code) {
+          send(ws, { type: 'ROOM_ERROR', message: 'Invalid room code' });
+          return;
+        }
         if (rooms.has(room_code)) {
           send(ws, { type: 'ROOM_ERROR', message: 'Room code already exists' });
           return;
         }
-        rooms.set(room_code, { settings: settings || {}, members: new Map() });
+        rooms.set(room_code, { settings, members: new Map() });
         currentRoomCode = room_code;
+        rooms.get(room_code).members.set(ws, msg.device || null);
         send(ws, { type: 'ACK', room_code });
         console.log(`[relay] Room created: ${room_code}`);
         break;
       }
 
       case 'JOIN_ROOM': {
-        const { room_code, device } = msg;
+        const room_code = String(msg.room_code || '').trim().toUpperCase();
+        const device = msg.device;
         const room = rooms.get(room_code);
         if (!room) {
           send(ws, { type: 'ROOM_ERROR', message: 'Room not found or expired' });
           return;
         }
-        if (room.members.size >= (room.settings.max_devices || 10)) {
+        const maxDevices = room.settings.maxDevices || room.settings.max_devices || 10;
+        if (room.members.size >= maxDevices) {
           send(ws, { type: 'ROOM_ERROR', message: 'Room is full' });
           return;
         }
+        // Snapshot existing members before adding the joiner
+        const existingDevices = [];
+        for (const [memberWs, memberDevice] of room.members) {
+          if (memberWs.readyState === WebSocket.OPEN && memberDevice) {
+            existingDevices.push(memberDevice);
+          }
+        }
+
         currentRoomCode = room_code;
         currentDevice = device;
         room.members.set(ws, device);
         send(ws, { type: 'ACK', room_code });
+
+        // Send existing room members to the new joiner so both sides see each other
+        for (const existing of existingDevices) {
+          send(ws, { type: 'HELLO', device: existing });
+        }
+
         // Announce new member to existing members
         broadcastToRoom(room_code, { type: 'HELLO', device }, ws);
         console.log(`[relay] Device joined ${room_code}: ${device?.name || 'unknown'}`);

@@ -3,6 +3,7 @@ import {
   RefreshCw, History, Settings, Play, Pause,
 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
+import { tauriCommands } from '../../lib/tauri';
 import type { AppPage } from '../../types';
 
 const NAV_ITEMS: { id: AppPage; label: string; icon: React.ReactNode }[] = [
@@ -12,27 +13,37 @@ const NAV_ITEMS: { id: AppPage; label: string; icon: React.ReactNode }[] = [
 ];
 
 export default function Sidebar() {
-  const { currentPage, setPage, syncEnabled, setSyncEnabled, room } =
+  const { currentPage, setPage, syncEnabled, setSyncEnabled, room, selfDeviceId, updateRoomDevices } =
     useAppStore();
 
-  const toggleSync = () => {
+  const toggleSync = async () => {
     const next = !syncEnabled;
     setSyncEnabled(next);
-    try {
-      // fire-and-forget
-      import('../../lib/tauri').then(({ tauriCommands }) =>
-        tauriCommands.setSyncEnabled(next),
+    if (room && selfDeviceId) {
+      updateRoomDevices(
+        room.devices.map((d) =>
+          d.id === selfDeviceId ? { ...d, syncEnabled: next } : d,
+        ),
       );
-    } catch {}
+    }
+    try {
+      await tauriCommands.setSyncEnabled(next);
+    } catch (e) {
+      console.error('[Sidebar] Failed to toggle sync:', e);
+      // Revert optimistic update on failure
+      setSyncEnabled(!next);
+    }
   };
 
   return (
     <aside className="sidebar">
       {/* Logo */}
       <div className="sidebar-logo">
-        <div className="w-7 h-7 bg-mesh-blue rounded-lg flex items-center justify-center">
-          <RefreshCw size={14} className="text-white" />
-        </div>
+        <img
+          src="/clipmesh-icon.png"
+          alt="ClipMesh"
+          className="w-7 h-7 rounded-lg object-cover flex-shrink-0"
+        />
         <span className="sidebar-logo-text">ClipMesh</span>
       </div>
       <p className="sidebar-version">v0.1.0</p>
